@@ -1,0 +1,15 @@
+node_modules
+dist
+coverage
+.DS_Store
+*.log
+.env
+.env.local
+.env.*
+apps/*/.env
+apps/*/.env.local
+apps/*/node_modules
+apps/*/dist
+apps/*/.next
+!.history
+

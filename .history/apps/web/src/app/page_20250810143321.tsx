@@ -1,0 +1,108 @@
+"use client";
+
+import { useMemo } from "react";
+import { Anchor, Badge, Card, CopyButton, Group, Table, Text, Title, Tooltip, ActionIcon, Flex } from "@mantine/core";
+import { IconCopy, IconCheck } from "@tabler/icons-react";
+import { useSwaps } from "@/lib/useSwaps";
+
+const nf = new Intl.NumberFormat(undefined, { maximumFractionDigits: 8 });
+
+const formatAmt = (raw?: string, ui?: string) => ui ?? (raw ? nf.format(Number(raw)) : "");
+
+const EXPLORER = process.env.NEXT_PUBLIC_SOL_EXPLORER_BASE ?? "https://solscan.io";
+
+export default function Home() {
+  const { swaps, loading } = useSwaps(10);
+
+  const rows = useMemo(
+    () =>
+      swaps.map((s) => (
+        <Table.Tr key={s.id}>
+          <Table.Td>
+            <Text size="xs">{new Date(s.timestamp).toLocaleString()}</Text>
+            <Text size="xs" c="dimmed">Slot #{s.slot}</Text>
+          </Table.Td>
+
+          <Table.Td style={{ textAlign: "right" }}>
+            <Flex gap="xs" justify="flex-end" direction="column">
+              <Badge variant="light">{s.fromToken}</Badge>
+              <Text fw={600} ff="monospace">{formatAmt(s.fromAmount, s.fromAmountUi)}</Text>
+            </Flex>
+          </Table.Td>
+
+          <Table.Td style={{ textAlign: "right" }}>
+            <Group gap="xs" justify="flex-end">
+              <Badge variant="light" color="teal">{s.toToken}</Badge>
+              <Text fw={600} ff="monospace">{formatAmt(s.toAmount, s.toAmountUi)}</Text>
+            </Group>
+          </Table.Td>
+
+          <Table.Td>
+            <Group gap="xs" wrap="nowrap">
+              <Tooltip label={s.userAddress}>
+                <Text size="sm" ff="monospace" truncate w={120} aria-label={`User ${s.userAddress}`}>
+                  {s.userAddress}
+                </Text>
+              </Tooltip>
+              <CopyButton value={s.userAddress} timeout={1500}>
+                {({ copied, copy }) => (
+                  <ActionIcon variant="subtle" onClick={copy} aria-label="Copy user address">
+                    {copied ? <IconCheck size={16} /> : <IconCopy size={16} />}
+                  </ActionIcon>
+                )}
+              </CopyButton>
+            </Group>
+
+            <Group gap="xs" wrap="nowrap">
+              <Tooltip label={s.txHash}>
+                <Anchor
+                  size="xs"
+                  c="dimmed"
+                  href={`${EXPLORER}/tx/${s.txHash}`}
+                  target="_blank"
+                  rel="noreferrer"
+                  truncate
+                  w={160}
+                  aria-label={`Open tx ${s.txHash} on explorer`}
+                >
+                  {s.txHash}
+                </Anchor>
+              </Tooltip>
+              <CopyButton value={s.txHash} timeout={1500}>
+                {({ copied, copy }) => (
+                  <ActionIcon variant="subtle" onClick={copy} aria-label="Copy tx hash">
+                    {copied ? <IconCheck size={14} /> : <IconCopy size={14} />}
+                  </ActionIcon>
+                )}
+              </CopyButton>
+            </Group>
+          </Table.Td>
+        </Table.Tr>
+      )),
+    [swaps]
+  );
+
+  if (loading) return <div className="p-6">Loading…</div>;
+
+  return (
+    <div style={{ maxWidth: "100vw", margin: "32px auto", padding: 16 }}>
+      <Group justify="space-between" mb="md">
+        <Title order={2}>Solana Swap Tracker</Title>
+        <Badge variant="outline">Last {swaps.length} swaps</Badge>
+      </Group>
+      <Card withBorder shadow="sm" radius="md">
+        <Table stickyHeader highlightOnHover horizontalSpacing="md" verticalSpacing="sm">
+          <Table.Thead>
+            <Table.Tr>
+              <Table.Th>Time / Slot</Table.Th>
+              <Table.Th style={{ textAlign: "right" }}>From</Table.Th>
+              <Table.Th style={{ textAlign: "right" }}>To</Table.Th>
+              <Table.Th>User / Tx</Table.Th>
+            </Table.Tr>
+          </Table.Thead>
+          <Table.Tbody>{rows}</Table.Tbody>
+        </Table>
+      </Card>
+    </div>
+  );
+}

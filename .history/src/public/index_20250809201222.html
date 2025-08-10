@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Solana Swap Tracker</title>
+    <style>
+      body { font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; margin: 2rem; }
+      h1 { margin-bottom: 0.25rem; }
+      #slot { color: #666; margin-bottom: 1rem; }
+      ul { list-style: none; padding: 0; }
+      li { padding: 0.5rem; border-bottom: 1px solid #eee; }
+      .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+    </style>
+  </head>
+  <body>
+    <h1>Solana Swap Tracker</h1>
+    <div id="slot">Connecting...</div>
+    <ul id="swaps"></ul>
+    <script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
+    <script>
+      const socket = io();
+      const list = document.getElementById('swaps');
+      const slotEl = document.getElementById('slot');
+
+      async function fetchLatest() {
+        try {
+          const res = await fetch('/swaps/latest?limit=10');
+          const data = await res.json();
+          list.innerHTML = '';
+          data.forEach(addItem);
+        } catch (e) { console.error(e); }
+      }
+
+      function addItem(ev) {
+        const li = document.createElement('li');
+        const t = new Date(ev.timestamp);
+        const from = ev.fromTokenSymbol || ev.fromToken;
+        const to = ev.toTokenSymbol || ev.toToken;
+        li.innerHTML = `${t.toLocaleTimeString()} — <span class="mono">${ev.userAddress}</span> swapped <b>${ev.fromAmount}</b> <span class="mono">${from}</span> → <b>${ev.toAmount}</b> <span class="mono">${to}</span> (slot ${ev.slot})`;
+        list.prepend(li);
+        while (list.childElementCount > 10) list.removeChild(list.lastChild);
+      }
+
+      socket.on('connect', () => { slotEl.textContent = 'Connected'; });
+      socket.on('swap', (ev) => { addItem(ev); slotEl.textContent = `Last slot ${ev.slot}`; });
+
+      fetchLatest();
+    </script>
+  </body>
+  </html>
+
+

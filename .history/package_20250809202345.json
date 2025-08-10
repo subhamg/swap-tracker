@@ -1,0 +1,21 @@
+{
+  "name": "web3",
+  "version": "1.0.0",
+  "main": "index.js",
+  "private": true,
+  "workspaces": [
+    "apps/*"
+  ],
+  "scripts": {
+    "dev:backend": "npm --prefix apps/backend run start:dev",
+    "dev:web": "npm --prefix apps/web run dev",
+    "dev": "concurrently -k \"npm run dev:backend\" \"npm run dev:web\"",
+    "build": "npm --prefix apps/backend run build && npm --prefix apps/web run build",
+    "prisma:generate": "npm --prefix apps/backend run prisma:generate",
+    "migrate": "npm --prefix apps/backend run migrate"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "description": ""
+}
