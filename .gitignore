@@ -5,11 +5,16 @@ coverage
 *.log
 .env
 .env.local
-.env.*
 apps/*/.env
 apps/*/.env.local
 apps/*/node_modules
 apps/*/dist
 apps/*/.next
-!.history
+.history
 
+
+!.env.docker.example
+!apps/*/.env.example
+!**/.env*.example
+
+.env.docker

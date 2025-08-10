@@ -11,7 +11,9 @@ import { SwapEntity } from './swaps/swap.entity';
     ConfigModule.forRoot({ isGlobal: true }),
     TypeOrmModule.forRootAsync({
       useFactory: () => {
-        const url = process.env.DATABASE_URL || 'postgresql://postgres:1234@localhost:5432/swaps';
+        const url =
+          process.env.DATABASE_URL ||
+          'postgresql://postgres:1234@localhost:5432/swaps';
         return {
           type: 'postgres',
           url,
